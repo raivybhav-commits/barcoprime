@@ -3,6 +3,8 @@
    Sticky Navigation, Scroll Reveals, Active Nav Spy, Toast & Forms
    ========================================================================== */
 
+import { sendInquiryToWhatsApp } from './whatsapp.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Sticky Navbar Controller
   const navbar = document.querySelector('.navbar');
@@ -110,17 +112,17 @@ document.addEventListener('DOMContentLoaded', () => {
     mainContactForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const btn = mainContactForm.querySelector('button[type="submit"]');
-      const originalText = btn.textContent;
-      btn.textContent = 'Sending...';
-      btn.disabled = true;
+      sendInquiryToWhatsApp('New Enquiry - BARACO PRIME', [
+        { label: 'Full Name', value: document.getElementById('fullName')?.value },
+        { label: 'Company Name', value: document.getElementById('companyName')?.value },
+        { label: 'Phone Number', value: document.getElementById('phone')?.value },
+        { label: 'Email Address', value: document.getElementById('email')?.value },
+        { label: 'Service Required', value: document.getElementById('serviceReq')?.value },
+        { label: 'Message', value: document.getElementById('message')?.value },
+      ]);
 
-      setTimeout(() => {
-        btn.textContent = originalText;
-        btn.disabled = false;
-        mainContactForm.reset();
-        window.showToast('Your message has been sent successfully. We will get back to you shortly!');
-      }, 1000);
+      mainContactForm.reset();
+      window.showToast('Redirecting to WhatsApp to send your enquiry...');
     });
   }
 });

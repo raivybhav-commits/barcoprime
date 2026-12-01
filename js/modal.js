@@ -2,6 +2,8 @@
    BARACO PRIME - Request Service Modal & Interactive Quote Controller
    ========================================================================== */
 
+import { sendInquiryToWhatsApp } from './whatsapp.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   const modalOverlay = document.getElementById('serviceModal');
   const openModalBtns = document.querySelectorAll('[data-open-modal="service"]');
@@ -51,23 +53,21 @@ document.addEventListener('DOMContentLoaded', () => {
     modalForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const btn = modalForm.querySelector('button[type="submit"]');
-      const originalText = btn.textContent;
-      btn.textContent = 'Processing...';
-      btn.disabled = true;
+      sendInquiryToWhatsApp('New Service Request - BARACO PRIME', [
+        { label: 'Service Type', value: document.getElementById('modalServiceType')?.value },
+        { label: 'Skip Size', value: document.getElementById('modalSkipSize')?.value },
+        { label: 'Full Name', value: document.getElementById('modalName')?.value },
+        { label: 'Phone Number', value: document.getElementById('modalPhone')?.value },
+        { label: 'Email Address', value: document.getElementById('modalEmail')?.value },
+        { label: 'Location / Notes', value: document.getElementById('modalNotes')?.value },
+      ]);
 
-      setTimeout(() => {
-        btn.textContent = originalText;
-        btn.disabled = false;
-        closeModal();
-        modalForm.reset();
+      closeModal();
+      modalForm.reset();
 
-        if (window.showToast) {
-          window.showToast('Thank you! Your service request has been received. Our team will contact you shortly.');
-        } else {
-          alert('Thank you! Your service request has been received.');
-        }
-      }, 1000);
+      if (window.showToast) {
+        window.showToast('Redirecting to WhatsApp to send your service request...');
+      }
     });
   }
 });
